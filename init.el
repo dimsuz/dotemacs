@@ -1309,7 +1309,8 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
         comment-end ""))
 
 (use-package odin-ts-mode
-  :ensure (:host github :repo "Sampie159/odin-ts-mode")
+  :ensure nil
+  :load-path "plugins"
   :mode "\\.odin\\'"
   :config
   (setq odin-ts-mode-indent-offset 2)
