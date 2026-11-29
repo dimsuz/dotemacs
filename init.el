@@ -1324,6 +1324,7 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
 (use-package odin-mode
   :ensure (:host github :repo "mattt-b/odin-mode")
   :config
+  :disabled -- for odin-ts-mode
   (setq indent-tabs-mode nil)
   (setq js-indent-level 2)
   ;; this enables 'gc' to use the correct comment style
