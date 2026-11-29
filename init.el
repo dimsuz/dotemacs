@@ -74,7 +74,7 @@
 
 (setq-default indent-tabs-mode nil)
 (setq-default dabbrev-case-fold-search nil)
-(setq-default fill-column 120)
+(setq-default fill-column 150)
 (setq-default show-paren-context-when-offscreen 'overlay)
 
 ;; Setup PATH
@@ -594,6 +594,7 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
    '("*" . dz/meow-search-forward-word-at-point)
    '("#" . dz/meow-search-backward-word-at-point)
    '("{" . dz/meow-surround-curly)
+   '("/" . consult-line)
    ))
 
 (defvar dz/use-hel-instead-of-meow nil
@@ -1118,6 +1119,27 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
   ;; ...
   )
 
+(use-package completion-preview
+  :ensure nil
+  :hook (elpaca-after-init . global-completion-preview-mode)
+  :bind
+  (:map completion-preview-active-mode-map
+        ("C-n" . completion-preview-next-candidate)
+        ("C-p" . completion-preview-prev-candidate))
+  :custom
+  (completion-preview-minimum-symbol-length 3)
+  (completion-preview-sort-function #'identity)
+  ;; (completion-preview-idle-delay 0.15)
+  :config
+  (require 'dabbrev)                ; `dabbrev-capf' is not autoloaded
+  (set-face-attribute 'completion-preview nil
+                      :foreground (face-attribute 'font-lock-comment-face :foreground))
+  ;; Optional: plain grey, no underlined common prefix / green exact match.
+  (set-face-attribute 'completion-preview-common nil
+                      :inherit 'completion-preview :underline nil)
+  (set-face-attribute 'completion-preview-exact nil
+                      :inherit 'completion-preview :underline nil))
+
 ;; (use-package eglot
 ;;   :ensure nil
 ;;   :config
@@ -1423,6 +1445,12 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
   (setq auto-save-default nil)
   (super-save-mode 1))
 
+(use-package olivetti
+  :ensure t
+  :config
+  (olivetty-set-width 150)
+  :hook (prog-mode . olivetti-mode))
+
 (add-hook 'whitespace-mode-hook
           (lambda ()
             (setq whitespace-style '(face tabs tab-mark))))
@@ -1484,6 +1512,13 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
           (insert log-import "\n")))
 
         (message "Вставил-с. Не впервой.")))))
+
+(defun dz/align-numbers (beg end)
+  "Align numbers in the region on their decimal point."
+  (interactive "r")
+  (align-regexp beg end
+                "\\(?:^[ \t]*\\|[^A-Za-z0-9_]\\)\\([-+]?[0-9]+\\)\\(?:\\.[0-9]*\\)?"
+                -1 0 t))
 
 (defun dz/bitrix-find-develop-context-dir ()
   "Open .ai/develop-context directory"
