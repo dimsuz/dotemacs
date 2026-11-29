@@ -327,6 +327,8 @@ PARENT should be a block_comment node."
 
   ;; Imenu
   (setq-local treesit-simple-imenu-settings odin-ts-mode--imenu-settings)
+  (setq-local treesit-defun-name-function
+              (lambda (node) (treesit-node-text (treesit-node-child node 0))))
 
   ;; Comment
   (c-ts-common-comment-setup)
