@@ -594,7 +594,8 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
    '("*" . dz/meow-search-forward-word-at-point)
    '("#" . dz/meow-search-backward-word-at-point)
    '("{" . dz/meow-surround-curly)
-   '("/" . consult-line)
+   '("/" . dz/consult-line-then-meow-search)
+   '("M-[" . dz/open-line-above)
    ))
 
 (defvar dz/use-hel-instead-of-meow nil
@@ -1514,12 +1515,57 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
 
         (message "Вставил-с. Не впервой.")))))
 
+(defun dz/consult-line-then-meow-search (&optional arg)
+  "Run `consult-line', then make the query the current meow search.
+The next `meow-search' (n) jumps to the following occurrence."
+  (interactive "P")
+  (let ((history consult--line-history)
+        (ok (condition-case nil
+                (progn (consult-line nil arg) t)
+              (quit nil))))
+    (when (and ok (not (eq history consult--line-history)))
+      (let ((query (car consult--line-history)))
+        (when (and (stringp query) (not (string-blank-p query)))
+          ;; meow-search reads (car regexp-search-ring)
+          (meow--push-search (regexp-quote query))
+          ;; an active meow selection would be taken by meow-search as a new query
+          (when (region-active-p)
+            (meow--cancel-selection))
+          ;; point is at match-beginning after consult-line: move it to the
+          ;; end of the current match so the first `n' finds the next one
+          (meow-search 0))))))
+
 (defun dz/align-numbers (beg end)
   "Align numbers in the region on their decimal point."
   (interactive "r")
   (align-regexp beg end
                 "\\(?:^[ \t]*\\|[^A-Za-z0-9_]\\)\\([-+]?[0-9]+\\)\\(?:\\.[0-9]*\\)?"
                 -1 0 t))
+
+(defun dz/open-line-above ()
+  (interactive)
+  (if (use-region-p)
+      (let ((beg (copy-marker (region-beginning) t))
+            (end (copy-marker (region-end) t)))
+        (save-excursion
+          (goto-char beg)
+          (beginning-of-line)
+          (open-line 1))
+        (goto-char end)
+        (set-mark beg))
+    (save-excursion
+      (if (memq last-command '(meow-yank yank yank-pop))
+          (let* ((m (mark t))
+                 (beg (min m (point))))
+            (goto-char beg)
+            (beginning-of-line)
+            (open-line 1)
+            )
+        (progn
+          (beginning-of-line)
+          (open-line 1)))))
+  (setq deactivate-mark nil))
+
 
 (defun dz/bitrix-find-develop-context-dir ()
   "Open .ai/develop-context directory"
