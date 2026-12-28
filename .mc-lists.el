@@ -7,6 +7,7 @@
         abort-recursive-edit
         backward-char
         backward-sexp
+        beginning-of-visual-line
         c-electric-delete-forward
         c-electric-paren
         c-electric-semi&comma
