@@ -280,6 +280,7 @@ PARENT should be a block_comment node."
      ((parent-is "parameters")         parent-bol odin-ts-mode-indent-offset)
      ((parent-is "tuple_type")         parent-bol odin-ts-mode-indent-offset)
      ((parent-is "call_expression")    parent-bol odin-ts-mode-indent-offset)
+     ((parent-is "ternary_expression") parent-bol odin-ts-mode-indent-offset)
      ((parent-is "^switch_")           parent-bol odin-ts-mode-indent-offset)
 
      ;; Shamelessely stolen from c-ts-mode
