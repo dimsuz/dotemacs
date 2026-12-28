@@ -77,9 +77,17 @@
 (setq-default fill-column 150)
 (setq-default show-paren-context-when-offscreen 'overlay)
 
+(setq host-bitrix-mac-p
+      (or
+       (string-equal (system-name) "MacBook-Pro-Dmitry.local")
+       (string-equal (system-name) "suzdalev-macbook-pro")))
+
 ;; Setup PATH
 (add-to-list 'exec-path "/usr/local/bin")
 (setenv "PATH" (concat "/usr/local/bin:" (getenv "PATH")))
+(when host-bitrix-mac-p
+  (add-to-list 'exec-path (expand-file-name "~/code/Odin"))
+  (setenv "PATH" (concat (expand-file-name "~/code/Odin:") (getenv "PATH"))))
 
 ;; Delete the selected text upon text insertion
 (use-package delsel
@@ -138,8 +146,6 @@ The DWIM behaviour of this command is as follows:
       (activate-input-method current))))
 ;; commented out because it causes issues with meow: SPC-, calls meow-cheatsheet for some reason
 ;; (reverse-input-method 'russian-computer)
-
-(setq host-bitrix-mac-p (string-equal (system-name) "D7KGP4DMXQ"))
 
 ;; Fonts
 (if host-bitrix-mac-p
