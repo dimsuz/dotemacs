@@ -1344,7 +1344,9 @@ BUFFER is the compilation buffer, STATUS is the exit status string."
   :mode "\\.odin\\'"
   :config
   (setq odin-ts-mode-indent-offset 2)
-  )
+  (with-eval-after-load 'compile
+    (add-to-list 'compilation-error-regexp-alist
+                 '("^\\(.*?\\)(\\([0-9]+\\):\\([0-9]+\\).*" 1 2 3))))
 
 (use-package kotlin-mode
   :ensure t

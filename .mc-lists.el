@@ -11,6 +11,7 @@
         c-electric-delete-forward
         c-electric-paren
         c-electric-semi&comma
+        completion-preview-insert
         consult-yank-pop
         cycle-spacing
         dabbrev-expand
